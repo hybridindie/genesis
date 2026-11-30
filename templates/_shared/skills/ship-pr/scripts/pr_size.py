@@ -4,14 +4,21 @@ Measure a branch against the PR size budget (`.claude/rules/workflow.md`).
 
 The budget counts what a reviewer reads: lines added + deleted in reviewable
 files. Lockfiles, fixtures, snapshots, golden files, vendored and built output
-are listed but not counted. An automated reviewer stops at a token budget, so
-a PR past this size gets a partial review.
+are listed but not counted. Test files are counted apart from code: the budget
+is <= 400 code lines, <= 800 lines in total (tests included) and <= 25 files.
+Tests get their own allowance because a test belongs with the code it tests;
+holding them to the code limit forced splits that cut code from its tests.
+
+The reviewer's real limit is its per-group token budget, not a line count. A
+test-heavy group reaches it first, which is why the total is capped as well.
 
 Usage:
-  python3 pr_size.py [--base origin/main] [--max-lines 400] [--max-files 25]
-                     [--exclude 'docs/api/**' ...]
+  python3 pr_size.py [--base origin/main] [--max-code-lines 400]
+                     [--max-lines 800] [--max-files 25]
+                     [--exclude 'docs/api/**' ...] [--test-glob 'spec_*' ...]
 
-Prints JSON. Exits 0 within budget, 1 over budget, 2 on a git error.
+Prints JSON. `lines` is the total (code + tests); `--max-lines` bounds it.
+Exits 0 within budget, 1 over budget, 2 on a git error.
 """
 
 from __future__ import annotations
@@ -22,7 +29,8 @@ import subprocess
 import sys
 from fnmatch import fnmatch
 
-MAX_LINES = 400
+MAX_CODE_LINES = 400
+MAX_LINES = 800
 MAX_FILES = 25
 
 EXCLUDE = (
@@ -36,13 +44,25 @@ EXCLUDE = (
     "vendor/*", "*/vendor/*", "*node_modules/*", "*/dist/*", "dist/*", "*.min.js", "*.min.css",
 )
 
+TESTS = (
+    "tests/*", "*/tests/*", "test_*", "*/test_*", "*_test.*", "*.test.*", "*.spec.*",
+    "*/contract_tests/*", "*/__tests__/*", "*/spec/*",
+)
 
-def excluded(path: str, extra: list[str] | None = None) -> bool:
+
+def matches(path: str, patterns: tuple[str, ...]) -> bool:
     # fnmatch's `*` already crosses `/`, so `docs/**` works as written. A leading
     # `**/` must also match at the root, where there is no `/` to consume.
-    patterns = EXCLUDE + tuple(extra or ())
     patterns += tuple(p[3:] for p in patterns if p.startswith("**/"))
     return any(fnmatch(path, p) for p in patterns)
+
+
+def excluded(path: str, extra: list[str] | None = None) -> bool:
+    return matches(path, EXCLUDE + tuple(extra or ()))
+
+
+def is_test(path: str, extra: list[str] | None = None) -> bool:
+    return matches(path, TESTS + tuple(extra or ()))
 
 
 def parse(numstat: str) -> list[tuple[str, str, str]]:
@@ -65,7 +85,8 @@ def parse(numstat: str) -> list[tuple[str, str, str]]:
 
 
 def measure(numstat: str, max_lines: int = MAX_LINES, max_files: int = MAX_FILES,
-            extra: list[str] | None = None) -> dict:
+            extra: list[str] | None = None, max_code_lines: int = MAX_CODE_LINES,
+            test_globs: list[str] | None = None) -> dict:
     counted: list[dict] = []
     skipped: list[str] = []
     for added, deleted, path in parse(numstat):
@@ -76,14 +97,20 @@ def measure(numstat: str, max_lines: int = MAX_LINES, max_files: int = MAX_FILES
         if not lines:  # a pure rename: nothing to read, but still reported
             skipped.append(path)
             continue
-        counted.append({"path": path, "lines": lines})
+        counted.append({"path": path, "lines": lines, "test": is_test(path, test_globs)})
+    test_lines = sum(c["lines"] for c in counted if c["test"])
     lines = sum(c["lines"] for c in counted)
+    code_lines = lines - test_lines
     return {
+        "code_lines": code_lines,
+        "test_lines": test_lines,
         "lines": lines,
         "files": len(counted),
+        "max_code_lines": max_code_lines,
         "max_lines": max_lines,
         "max_files": max_files,
-        "within_budget": lines <= max_lines and len(counted) <= max_files,
+        "within_budget": (code_lines <= max_code_lines and lines <= max_lines
+                          and len(counted) <= max_files),
         "largest": sorted(counted, key=lambda c: -c["lines"])[:5],
         "excluded_files": len(skipped),
     }
@@ -92,9 +119,11 @@ def measure(numstat: str, max_lines: int = MAX_LINES, max_files: int = MAX_FILES
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base", default="origin/main")
-    ap.add_argument("--max-lines", type=int, default=MAX_LINES)
+    ap.add_argument("--max-code-lines", type=int, default=MAX_CODE_LINES)
+    ap.add_argument("--max-lines", type=int, default=MAX_LINES, help="total, tests included")
     ap.add_argument("--max-files", type=int, default=MAX_FILES)
     ap.add_argument("--exclude", action="append", default=[], help="extra glob not counted")
+    ap.add_argument("--test-glob", action="append", default=[], help="extra glob for test files")
     args = ap.parse_args()
     try:  # every failure is exit 2: exit 1 means "over budget" to ship-pr
         run = subprocess.run(
@@ -102,7 +131,8 @@ def main() -> int:
             capture_output=True, text=True, encoding="utf-8", errors="replace")
         if run.returncode != 0:
             raise RuntimeError(run.stderr.strip() or f"git exited {run.returncode}")
-        result = measure(run.stdout, args.max_lines, args.max_files, args.exclude)
+        result = measure(run.stdout, args.max_lines, args.max_files, args.exclude,
+                         args.max_code_lines, args.test_glob)
     except Exception as exc:  # noqa: BLE001 - reported as data, not a traceback
         print(json.dumps({"error": f"{type(exc).__name__}: {exc}"}))
         return 2
