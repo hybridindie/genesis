@@ -47,11 +47,11 @@ Set once: `s=.agents/skills/ship-pr/scripts; [[ -d $s ]] || s=templates/_shared/
    (`.claude/rules/doctrine/pre-review-checklist.md`), self-review the diff
    against it before the first push: each push re-runs the review.
 2. **Size budget.** Before opening a PR: `python3 "$s/pr_size.py" --base origin/main`
-   (git only, so the same on both forges). Exit 1 means over budget
-   (`.claude/rules/workflow.md`, step 5): stop and propose a split by layer or
-   concern from its `largest` list. Open as one PR only if the caller accepts,
-   and then say in the body why it can't be split. Generated files a repo
-   commits can be excluded with `--exclude '<glob>'`.
+   (git only). Exit 1 means over budget (≤ 400 code lines, ≤ 800 with tests,
+   ≤ 25 files; `.claude/rules/workflow.md`, step 5): stop and propose a split
+   by layer or concern from its `largest` list, keeping each test with its
+   code. Open as one PR only if the caller accepts, and say in the body why it
+   can't be split. Exclude committed generated files with `--exclude '<glob>'`.
 3. **Find the PR.** `python3 "$s/forge.py" find` (exit 1: none for this branch).
 4. **Open if missing.** Compose the body from the real change: what/why, verified
    commands, risks/rollback, issue link. Title + body must fit in 2000

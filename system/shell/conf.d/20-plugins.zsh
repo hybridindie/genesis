@@ -41,6 +41,10 @@ if [[ -o zle && -t 0 ]] && (( $+commands[fzf] )); then
   fi
   (( $+commands[bat] )) && export FZF_CTRL_T_OPTS="--preview 'bat --style=numbers --color=always --line-range=:200 -- {}'"
   (( $+commands[eza] )) && export FZF_ALT_C_OPTS="--preview 'eza --tree --level=1 --color=always -- {}'"
+  # Match fzf-tab's look for the Ctrl-R / Ctrl-T / Alt-C pickers: a partial-height
+  # reverse list instead of a full-screen takeover. A user value is appended to,
+  # not replaced, so 99-local.zsh can still extend or override these flags.
+  export FZF_DEFAULT_OPTS="${FZF_DEFAULT_OPTS:+$FZF_DEFAULT_OPTS }--height=60% --layout=reverse --border"
   eval "$(fzf --zsh)"
 fi
 

@@ -45,8 +45,17 @@ fi
 
 # ---- tools -------------------------------------------------------------------
 alias k='kubectl'
-alias jq='jq -C'
-alias jqp='jq -C .'
+# `jq -C` forces colour even into a pipe or `> file`, which would embed ANSI
+# escapes in anything you consume later. Colour only when stdout is a terminal;
+# use `command jq` to bypass this wrapper explicitly.
+jq() {
+  if [[ -t 1 ]]; then
+    command jq -C "$@"
+  else
+    command jq "$@"
+  fi
+}
+alias jqp='jq .'
 (( $+commands[yq] ))      && alias yqp='yq -C .'
 (( $+commands[lazygit] )) && alias lg='lazygit'
 (( $+commands[http] ))    && alias get='http --print=HBhb GET' \

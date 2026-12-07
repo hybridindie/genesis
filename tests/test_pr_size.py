@@ -43,14 +43,52 @@ def test_measures_reviewable_lines_and_files():
                 ("2", "1", "tests/test_app.py"))
     m = size.measure(numstat, max_lines=400, max_files=25)
     assert (m["lines"], m["files"], m["excluded_files"]) == (18, 2, 2)
+    assert (m["code_lines"], m["test_lines"]) == (15, 3)
     assert m["within_budget"]
 
 
 def test_over_budget_names_the_largest_files():
     numstat = z(*[("40", "0", f"src/m{i}.py") for i in range(12)])
     m = size.measure(numstat, max_lines=400, max_files=25)
-    assert not m["within_budget"] and m["lines"] == 480
-    assert m["largest"][0] == {"path": "src/m0.py", "lines": 40}
+    assert not m["within_budget"] and m["lines"] == 480 and m["code_lines"] == 480
+    assert m["largest"][0] == {"path": "src/m0.py", "lines": 40, "test": False}
+
+
+def test_tests_are_counted_apart_from_code():
+    m = size.measure(z(("100", "0", "src/app.py"), ("50", "0", "tests/test_app.py"),
+                       ("20", "0", "web/app.test.ts")))
+    assert (m["code_lines"], m["test_lines"], m["lines"]) == (100, 70, 170)
+    assert {c["path"]: c["test"] for c in m["largest"]} == {
+        "src/app.py": False, "tests/test_app.py": True, "web/app.test.ts": True}
+
+
+def test_over_400_code_lines_fails_even_with_room_in_the_total():
+    m = size.measure(z(("401", "0", "src/app.py")))
+    assert m["lines"] == 401 and not m["within_budget"]
+
+
+def test_under_400_code_lines_but_over_800_total_fails():
+    m = size.measure(z(("300", "0", "src/app.py"), ("501", "0", "tests/test_app.py")))
+    assert m["code_lines"] == 300 and m["lines"] == 801 and not m["within_budget"]
+
+
+def test_a_test_heavy_pr_within_budget_passes():
+    m = size.measure(z(("200", "0", "src/app.py"), ("600", "0", "tests/test_app.py")))
+    assert (m["code_lines"], m["lines"]) == (200, 800) and m["within_budget"]
+
+
+def test_test_glob_adds_to_the_defaults():
+    numstat = z(("450", "0", "checks/verify_app.py"))
+    assert not size.measure(numstat)["within_budget"]
+    m = size.measure(numstat, test_globs=["checks/*"])
+    assert (m["code_lines"], m["test_lines"]) == (0, 450) and m["within_budget"]
+
+
+@pytest.mark.parametrize("path", ["test_x.py", "x_test.go", "a/b/test_x.py", "app.spec.ts",
+                                  "pkg/__tests__/a.js", "tests/a.py"])
+def test_default_test_globs_match_including_the_root(path):
+    assert size.is_test(path)
+    assert size.is_test("zz/data.txt", ["**/data.txt"]) and size.is_test("data.txt", ["**/data.txt"])
 
 
 def test_too_many_files_is_over_budget_even_when_small():
@@ -70,13 +108,13 @@ def test_renames_use_the_destination_and_pure_renames_cost_nothing():
                 ("3", "2", "src/a.py", "src/pkg/a.py"))
     m = size.measure(numstat, max_lines=400, max_files=25)
     assert (m["lines"], m["files"]) == (5, 1)
-    assert m["largest"] == [{"path": "src/pkg/a.py", "lines": 5}]
+    assert m["largest"] == [{"path": "src/pkg/a.py", "lines": 5, "test": False}]
     assert m["excluded_files"] == 2  # the pure rename is reported, not dropped
 
 
 def test_a_path_containing_a_tab_is_still_counted():
     m = size.measure(z(("7", "0", "src/odd\tname.py")), max_lines=400, max_files=25)
-    assert m["largest"] == [{"path": "src/odd\tname.py", "lines": 7}]
+    assert m["largest"] == [{"path": "src/odd\tname.py", "lines": 7, "test": False}]
 
 
 def test_any_failure_is_exit_2_with_an_error(monkeypatch, capsys):
