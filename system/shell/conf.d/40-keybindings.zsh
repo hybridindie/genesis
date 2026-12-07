@@ -70,4 +70,19 @@ bindkey '^I'      _tab_smart            # Tab: next word of the suggestion, else
 bindkey '^@'      _accept_suggestion    # Ctrl+Space: whole suggestion
 bindkey '^[[1;5C' forward-word          # Ctrl+Right: next word (autosuggestions wraps this)
 bindkey '^[[1;3C' forward-word          # Alt+Right: next word
+bindkey '^[[1;5D' backward-word         # Ctrl+Left: previous word
+bindkey '^[[1;3D' backward-word         # Alt+Left: previous word
 bindkey '^[[Z'    reverse-menu-complete # Shift+Tab: step backwards through completions
+
+# ---- navigation / editing ----------------------------------------------------
+# `bindkey -e` above resets the keymap, and zsh does not pull these common xterm
+# sequences out of terminfo, so Home/End/Delete are undefined until bound here.
+bindkey '^[[H'    beginning-of-line     # Home
+bindkey '^[OH'    beginning-of-line     # Home (application keypad mode)
+bindkey '^[[1~'   beginning-of-line
+bindkey '^[[F'    end-of-line           # End
+bindkey '^[OF'    end-of-line           # End (application keypad mode)
+bindkey '^[[4~'   end-of-line
+bindkey '^[[3~'   delete-char           # Delete
+bindkey '^[[3;5~' kill-word             # Ctrl+Delete: delete next word
+bindkey '^[[3;3~' kill-word             # Alt+Delete: delete next word
