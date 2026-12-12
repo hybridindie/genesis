@@ -7,6 +7,14 @@ files. Lockfiles, fixtures, snapshots, golden files, vendored and built output
 are listed but not counted. An automated reviewer stops at a token budget, so
 a PR past this size gets a partial review.
 
+A verified move is not counted (#193): an added line whose content, leading
+whitespace aside, matches a deleted line anywhere in the counted files pairs
+with it, and both are reported as `moved_lines` instead (the signal of
+`git diff --color-moved`). Splitting a large file then costs only its glue:
+the new headers, imports and delegating lines. Moves are read from
+`git diff -U0`, whose sections must line up with the numstat, file for file
+and line for line; if they don't, nothing counts as moved.
+
 Usage:
   python3 pr_size.py [--base origin/main] [--max-lines 400] [--max-files 25]
                      [--exclude 'docs/api/**' ...]
@@ -20,6 +28,7 @@ import argparse
 import json
 import subprocess
 import sys
+from collections import Counter
 from fnmatch import fnmatch
 
 MAX_LINES = 400
@@ -64,19 +73,67 @@ def parse(numstat: str) -> list[tuple[str, str, str]]:
     return out
 
 
+def sections(patch: str) -> list[tuple[list[str], list[str]]]:
+    """(added, deleted) line contents per file section of `git diff -U0`, in
+    the order git lists the files (the numstat's order)."""
+    out: list[tuple[list[str], list[str]]] = []
+    in_hunk = False
+    for line in patch.split("\n"):
+        if line.startswith("diff --git "):
+            out.append(([], []))
+            in_hunk = False
+        elif line.startswith("@@"):
+            in_hunk = True
+        elif out and in_hunk and line[:1] in "+-" and line:
+            out[-1][0 if line[0] == "+" else 1].append(line[1:])
+    return out
+
+
+def moves(records: list[tuple[str, str, str]], counted: list[int], patch: str) -> dict[int, int]:
+    """Moved lines per record index: added and deleted lines that pair by
+    content (leading whitespace ignored) across the counted files."""
+    secs = sections(patch)
+    if len(secs) != len(records) or any(
+            (len(secs[i][0]), len(secs[i][1])) != (int(records[i][0]), int(records[i][1]))
+            for i in counted):
+        return {}  # the two diffs disagree: claim no moves rather than guess
+    adds = Counter(line.lstrip() for i in counted for line in secs[i][0])
+    dels = Counter(line.lstrip() for i in counted for line in secs[i][1])
+    pairs = adds & dels
+    moved: dict[int, int] = {}
+    for side in (0, 1):
+        left = Counter(pairs)
+        for i in counted:
+            for line in secs[i][side]:
+                key = line.lstrip()
+                if left[key]:
+                    left[key] -= 1
+                    moved[i] = moved.get(i, 0) + 1
+    return moved
+
+
 def measure(numstat: str, max_lines: int = MAX_LINES, max_files: int = MAX_FILES,
-            extra: list[str] | None = None) -> dict:
+            extra: list[str] | None = None, patch: str | None = None) -> dict:
+    records = parse(numstat)
     counted: list[dict] = []
+    moved_files: list[dict] = []
     skipped: list[str] = []
-    for added, deleted, path in parse(numstat):
+    readable: list[int] = []
+    for i, (added, deleted, path) in enumerate(records):
         if added == "-" or excluded(path, extra):  # binary, or not read line by line
             skipped.append(path)
-            continue
-        lines = int(added) + int(deleted)
-        if not lines:  # a pure rename: nothing to read, but still reported
+        elif not int(added) + int(deleted):  # a pure rename: nothing to read, but still reported
             skipped.append(path)
-            continue
-        counted.append({"path": path, "lines": lines})
+        else:
+            readable.append(i)
+    moved = moves(records, readable, patch) if patch is not None else {}
+    for i in readable:
+        added, deleted, path = records[i]
+        if moved.get(i):
+            moved_files.append({"path": path, "moved": moved[i]})
+        lines = int(added) + int(deleted) - moved.get(i, 0)
+        if lines:  # a file of moved lines only has nothing new to read
+            counted.append({"path": path, "lines": lines})
     lines = sum(c["lines"] for c in counted)
     return {
         "lines": lines,
@@ -86,6 +143,8 @@ def measure(numstat: str, max_lines: int = MAX_LINES, max_files: int = MAX_FILES
         "within_budget": lines <= max_lines and len(counted) <= max_files,
         "largest": sorted(counted, key=lambda c: -c["lines"])[:5],
         "excluded_files": len(skipped),
+        "moved_lines": sum(moved.values()),
+        "moved": moved_files,
     }
 
 
@@ -96,13 +155,17 @@ def main() -> int:
     ap.add_argument("--max-files", type=int, default=MAX_FILES)
     ap.add_argument("--exclude", action="append", default=[], help="extra glob not counted")
     args = ap.parse_args()
-    try:  # every failure is exit 2: exit 1 means "over budget" to ship-pr
+    def git_diff(*flags: str) -> str:
         run = subprocess.run(
-            ["git", "-c", "core.quotePath=false", "diff", "--numstat", "-z", "-M", f"{args.base}...HEAD"],
+            ["git", "-c", "core.quotePath=false", "diff", *flags, "-M", f"{args.base}...HEAD"],
             capture_output=True, text=True, encoding="utf-8", errors="replace")
         if run.returncode != 0:
             raise RuntimeError(run.stderr.strip() or f"git exited {run.returncode}")
-        result = measure(run.stdout, args.max_lines, args.max_files, args.exclude)
+        return run.stdout
+
+    try:  # every failure is exit 2: exit 1 means "over budget" to ship-pr
+        result = measure(git_diff("--numstat", "-z"), args.max_lines, args.max_files, args.exclude,
+                         patch=git_diff("-U0", "--no-color", "--no-ext-diff", "--no-textconv"))
     except Exception as exc:  # noqa: BLE001 - reported as data, not a traceback
         print(json.dumps({"error": f"{type(exc).__name__}: {exc}"}))
         return 2

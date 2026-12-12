@@ -86,3 +86,93 @@ def test_any_failure_is_exit_2_with_an_error(monkeypatch, capsys):
     monkeypatch.setattr(size.sys, "argv", ["pr_size.py"])
     assert size.main() == 2
     assert "error" in capsys.readouterr().out
+
+
+def patch(*files):
+    """Build `git diff -U0` output, one section per (path, added, deleted) in
+    numstat order; added and deleted are lists of line contents."""
+    out = ""
+    for path, added, deleted in files:
+        out += f"diff --git a/{path} b/{path}\n--- a/{path}\n+++ b/{path}\n"
+        if deleted:
+            out += f"@@ -1,{len(deleted)} +0,0 @@\n" + "".join(f"-{d}\n" for d in deleted)
+        if added:
+            out += f"@@ -0,0 +1,{len(added)} @@\n" + "".join(f"+{a}\n" for a in added)
+    return out
+
+
+BODY = [f"    x{i} = compute({i})" for i in range(300)]
+
+
+def test_a_pure_move_between_files_counts_nothing():
+    numstat = z(("0", "300", "src/big.py"), ("300", "0", "src/big/part.py"))
+    m = size.measure(numstat, max_lines=400, max_files=25,
+                     patch=patch(("src/big.py", [], BODY), ("src/big/part.py", BODY, [])))
+    assert (m["lines"], m["files"], m["moved_lines"]) == (0, 0, 600)
+    assert m["within_budget"]
+    assert m["moved"] == [{"path": "src/big.py", "moved": 300},
+                          {"path": "src/big/part.py", "moved": 300}]
+
+
+def test_a_moved_block_with_one_edited_line_counts_that_line():
+    edited = BODY[:150] + ["    x150 = compute(150) + 1"] + BODY[151:]
+    numstat = z(("0", "300", "src/big.py"), ("300", "0", "src/big/part.py"))
+    m = size.measure(numstat, max_lines=400, max_files=25,
+                     patch=patch(("src/big.py", [], BODY), ("src/big/part.py", edited, [])))
+    assert (m["lines"], m["moved_lines"]) == (2, 598)
+    assert m["largest"] == [{"path": "src/big.py", "lines": 1}, {"path": "src/big/part.py", "lines": 1}]
+
+
+def test_a_move_ignores_leading_whitespace_but_counts_new_glue():
+    dedented = [line.lstrip() for line in BODY]
+    numstat = z(("0", "300", "src/big.py"), ("302", "0", "src/part.py"))
+    m = size.measure(numstat, max_lines=400, max_files=25,
+                     patch=patch(("src/big.py", [], BODY),
+                                 ("src/part.py", ["class Part:", "    pass"] + dedented, [])))
+    assert (m["lines"], m["moved_lines"]) == (2, 600)
+
+
+def test_a_rename_with_edits_is_counted_as_today():
+    numstat = z(("3", "2", "src/a.py", "src/pkg/a.py"))
+    m = size.measure(numstat, max_lines=400, max_files=25,
+                     patch=patch(("src/pkg/a.py", ["n1", "n2", "n3"], ["o1", "o2"])))
+    assert (m["lines"], m["files"], m["moved_lines"]) == (5, 1, 0)
+
+
+def test_without_moves_the_counts_are_unchanged():
+    numstat = z(("10", "5", "src/app.py"), ("300", "0", "uv.lock"), ("-", "-", "logo.png"))
+    p = patch(("src/app.py", [f"a{i}" for i in range(10)], [f"d{i}" for i in range(5)]),
+              ("uv.lock", [f"l{i}" for i in range(300)], []), ("logo.png", [], []))
+    with_patch = size.measure(numstat, max_lines=400, max_files=25, patch=p)
+    without = size.measure(numstat, max_lines=400, max_files=25)
+    assert with_patch["lines"] == without["lines"] == 15
+    assert with_patch["moved_lines"] == without["moved_lines"] == 0
+
+
+def test_lines_in_excluded_files_never_pair_as_moves():
+    numstat = z(("0", "300", "src/big.py"), ("300", "0", "tests/fixtures/big.py"))
+    m = size.measure(numstat, max_lines=400, max_files=25,
+                     patch=patch(("src/big.py", [], BODY), ("tests/fixtures/big.py", BODY, [])))
+    assert (m["lines"], m["moved_lines"]) == (300, 0)
+
+
+def test_a_patch_that_does_not_line_up_with_numstat_finds_no_moves():
+    numstat = z(("0", "300", "src/big.py"), ("300", "0", "src/part.py"))
+    m = size.measure(numstat, max_lines=400, max_files=25,
+                     patch=patch(("src/big.py", [], BODY)))
+    assert (m["lines"], m["moved_lines"]) == (600, 0)
+
+
+def test_main_reads_the_patch_and_reports_moves(monkeypatch, capsys):
+    numstat = z(("0", "300", "src/big.py"), ("300", "0", "src/part.py"))
+    p = patch(("src/big.py", [], BODY), ("src/part.py", BODY, []))
+
+    class Run:
+        def __init__(self, out):
+            self.returncode, self.stdout, self.stderr = 0, out, ""
+
+    monkeypatch.setattr(size.subprocess, "run",
+                        lambda cmd, **_k: Run(numstat if "--numstat" in cmd else p))
+    monkeypatch.setattr(size.sys, "argv", ["pr_size.py"])
+    assert size.main() == 0
+    assert '"moved_lines": 600' in capsys.readouterr().out

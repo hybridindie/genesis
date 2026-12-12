@@ -223,7 +223,7 @@ bash templates/claude-code/.claude/hooks/check-primitive-drift.sh   # .claude â†
 
 CI (`.github/workflows/validate-templates.yml`) runs the tests and the skill
 lint, renders a matrix of stack combinations, and checks each render. A PR stays within the size
-budget of 400 lines and 25 files (`pr_size.py`, run by ship-pr).
+budget of 400 lines and 25 files (`pr_size.py`, run by ship-pr; code moved verbatim is verified and not counted).
 
 ## Editing contract
 
