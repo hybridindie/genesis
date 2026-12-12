@@ -1,18 +1,10 @@
 ---
 name: create-migration
-description: Scaffold a {{DB_PROVIDER}} SQL migration compliant with sql-standards.md
-when_to_use: >
-  Run when adding or altering a table or constraint. Trigger phrases: "create a
+description: >
+  Scaffold a {{DB_PROVIDER}} SQL migration compliant with sql-standards.md. Run
+  when adding or altering a table or constraint. Trigger phrases: "create a
   migration", "add a table", "alter the schema", "write SQL migration".
-user-invocable: true
 disable-model-invocation: true
-arguments:
-  - name: description
-    description: "Migration description in snake_case (e.g., 'add_user_profiles_table')"
-    required: true
-  - name: tables
-    description: "Comma-separated list of tables to create or alter"
-    required: true
 ---
 
 # Create Migration
@@ -37,7 +29,7 @@ the model designs the table columns and constraints.
 1. **Create the skeleton.**
    ```bash
    python3 .agents/skills/create-migration/scripts/new_migration.py \
-     --description "{{description}}" --tables "{{tables}}"
+     --description "<snake_case-description>" --tables "<table,table>"
    ```
    The script owns the timestamp, filename, table skeleton, and overwrite guard.
    It writes to the first of `supabase/migrations/`, `migrations/` or

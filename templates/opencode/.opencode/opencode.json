@@ -1,9 +1,17 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "commands": {
+    "create-migration": {
+      "description": "Scaffold a SQL migration compliant with the project's SQL standards.",
+      "template": "Load the create-migration skill and follow it.\n\n$ARGUMENTS"
+    },
     "customize-harness": {
       "description": "Semantically tailor the installed AI harness to the project domain.",
       "template": "Load the customize-harness skill and follow it.\n\n$ARGUMENTS"
+    },
+    "e2e-assertion-audit": {
+      "description": "Scan E2E tests for weak assertions and fragile selectors.",
+      "template": "Load the e2e-assertion-audit skill and follow it.\n\n$ARGUMENTS"
     },
     "epic-acceptance-linter": {
       "description": "Review acceptance criteria for testability and coverage.",
@@ -18,8 +26,12 @@
       "template": "Load the epic-interview skill and follow it.\n\n$ARGUMENTS"
     },
     "factory": {
-      "description": "Run the factory: pick up approved Epics and carry them to shipped PRs.",
+      "description": "Run the factory: pick up open Epics, reviewing drafted ones, and carry them to shipped PRs.",
       "template": "Load the factory skill and follow it.\n\n$ARGUMENTS"
+    },
+    "gen-contract-test": {
+      "description": "Scaffold one contract test and confirm the RED phase.",
+      "template": "Load the gen-contract-test skill and follow it.\n\n$ARGUMENTS"
     },
     "plan-reviewer": {
       "description": "Get a second model's verdict on a drafted Epic or story plan before dispatch.",

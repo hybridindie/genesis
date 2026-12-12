@@ -1,0 +1,18 @@
+[
+  {"query": "We had a planning call about adding CSV export and weekly emails to the reports app. My notes are in docs/notes-2026-03-12.md — turn them into an epic I can hand to several agents.", "should_trigger": true},
+  {"query": "Write up an epic for making the onboarding flow resumable. I want acceptance criteria and a story map I can parallelize.", "should_trigger": true},
+  {"query": "Turn this support thread and the two specs into an epic: docs/support.md and docs/specs/billing.md.", "should_trigger": true},
+  {"query": "Scope the invoice reminders feature as an epic. We have a rough doc in planning/ and I need the work split into agent-sized stories.", "should_trigger": true},
+  {"query": "Draft an Epic issue for removing the legacy auth path. Include the outcome, scope, ACs, and the story plan with ownership.", "should_trigger": true},
+  {"query": "Here are the notes from the retro about flaky deploys in retro.md. Make an epic out of the two themes we agreed to fix.", "should_trigger": true},
+  {"query": "I need a plan for the reporting revamp that three agents can work on at once. Write the epic and the agent-plan block.", "should_trigger": true},
+  {"query": "Compose an epic from discovery/tenant-isolation.md. I need it ready for /story-decomposer.", "should_trigger": true},
+  {"query": "Lint the acceptance criteria on issue #412 — are they testable?", "should_trigger": false},
+  {"query": "Interview me about the sharing epic; I know it has gaps. Don't write it yet.", "should_trigger": false},
+  {"query": "Break the epic in epic.md into story issues with owners and verify commands.", "should_trigger": false},
+  {"query": "Is the plan in story-S4.md ready to dispatch? Get a second opinion.", "should_trigger": false},
+  {"query": "Start the wave for epic #88 and run the runnable tracks.", "should_trigger": false},
+  {"query": "Ship PR #91: watch CI, address the review, merge when green.", "should_trigger": false},
+  {"query": "Take the stories we already wrote and add the task lists to each one.", "should_trigger": false},
+  {"query": "Write a one-paragraph problem statement for the billing issue; we will decide on the epic later.", "should_trigger": false}
+]

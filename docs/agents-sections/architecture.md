@@ -7,7 +7,8 @@ is a real skill folder — frontmatter, body, and any scripts or references —
 at `.agents/skills/<name>/SKILL.md`. OpenCode discovers `.agents/skills/`
 natively. Claude Code only reads `.claude/skills/`, so each skill gets a
 generated pointer there (`scripts/sync-skill-wrappers.py`; CI fails if one is
-stale). Nothing is written twice.
+stale). The instructions live once; the pointer repeats the description for
+Claude's trigger and adds a thin `$ARGUMENTS` adapter.
 
 ```
 .agents/   Shared primitives                               (EDIT HERE)

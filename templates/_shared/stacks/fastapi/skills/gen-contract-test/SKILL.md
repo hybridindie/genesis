@@ -1,19 +1,11 @@
 ---
 name: gen-contract-test
-description: Scaffold one contract test for a backend or frontend service, then confirm the RED phase.
-when_to_use: >
-  Run when adding a contract test before implementation. Trigger phrases:
-  "generate a contract test", "scaffold the API test", "add a service contract
-  test", "start TDD for this endpoint".
-user-invocable: true
+description: >
+  Scaffold one contract test for a backend or frontend service, then confirm the
+  RED phase. Run when adding a contract test before implementation. Trigger
+  phrases: "generate a contract test", "scaffold the API test", "add a service
+  contract test", "start TDD for this endpoint".
 disable-model-invocation: true
-arguments:
-  - name: target
-    description: "Service or module to test (e.g., 'analytics-service', 'auth/login')"
-    required: true
-  - name: stack
-    description: "backend or frontend (default: backend)"
-    required: false
 ---
 
 # Generate Contract Test

@@ -277,13 +277,13 @@ def test_create_prints_the_number_even_when_labelling_fails(gh_repo, tmp_path):
     assert out.stdout.strip() == "#8"
 
 
-def test_create_refuses_an_approval_label_before_opening_anything(gh_repo, tmp_path):
+def test_create_accepts_an_approval_label(gh_repo, tmp_path):
     body = tmp_path / "epic.md"
     body.write_text("Epic body\n")
     out = gh_repo.run("create", "--title", "Epic: x", "--body-file", str(body), "--label", "Factory:Approved")
-    assert out.returncode == 2
-    assert "person" in out.stderr
-    assert gh_repo.calls() == []
+    assert out.returncode == 0, out.stderr
+    assert out.stdout.strip() == "#8"
+    assert gh_repo.state()["issues"]["8"]["labels"] == ["Factory:Approved"]
 
 
 def test_github_author_prints_the_opener_login(gh_repo):
@@ -292,28 +292,22 @@ def test_github_author_prints_the_opener_login(gh_repo):
     assert out.stdout.strip() == "octocat"
 
 
-@pytest.mark.parametrize("protected", ["factory:approved", "factory:auto-approve",
-                                       "Factory:Approved", "FACTORY:AUTO-APPROVE", " factory:approved "])
-def test_label_add_refuses_a_label_only_a_person_applies(gh_repo, protected):
-    out = gh_repo.run("label", "#7", "--add", "factory:running", protected)
-    assert out.returncode == 2
-    assert protected.strip() in out.stderr and "person" in out.stderr
-    assert gh_repo.calls() == []
+@pytest.mark.parametrize("approved", ["factory:approved", "factory:auto-approve", "Factory:Approved"])
+def test_label_add_applies_an_approval_label(gh_repo, approved):
+    out = gh_repo.run("label", "#7", "--add", "factory:running", approved)
+    assert out.returncode == 0, out.stderr
+    assert gh_repo.state()["issues"]["7"]["labels"] == ["bug", "factory:running", approved]
+
+
+def test_label_remove_withdraws_an_approval_label(gh_repo):
+    assert gh_repo.run("label", "#7", "--add", "factory:approved").returncode == 0
+    out = gh_repo.run("label", "#7", "--remove", "factory:approved")
+    assert out.returncode == 0, out.stderr
     assert gh_repo.state()["issues"]["7"]["labels"] == ["bug"]
 
 
-@pytest.mark.parametrize("protected", ["factory:approved", "Factory:Auto-Approve"])
-def test_label_remove_refuses_a_label_only_a_person_applies(gh_repo, protected):
-    out = gh_repo.run("label", "#7", "--remove", protected)
-    assert out.returncode == 2
-    assert protected in out.stderr and "person" in out.stderr
-    assert gh_repo.calls() == []
-
-
-@pytest.mark.parametrize("names", [["--add", "factory: approved"], ["--add", "Factory:\tAuto-Approve"],
-                                   ["--add", "bug", "--remove", " BUG "]])
-def test_label_refuses_near_miss_approvals_and_add_remove_clashes(gh_repo, names):
-    out = gh_repo.run("label", "#7", *names)
+def test_label_refuses_an_add_remove_clash(gh_repo):
+    out = gh_repo.run("label", "#7", "--add", "bug", "--remove", " BUG ")
     assert out.returncode == 2, out.stderr
     assert gh_repo.calls() == []
 
@@ -324,12 +318,9 @@ def test_label_add_strips_names_so_no_near_duplicate_is_created(gh_repo):
     assert not [c for c in gh_repo.calls() if c[:2] == ["label", "create"]]
 
 
-def test_forge_label_methods_enforce_the_guard_for_library_callers():
-    for f in (tracker.GitHub(), object.__new__(tracker.Gitea)):
-        with pytest.raises(tracker.LabelRefused):
-            f.label("7", ["factory:approved"], [])
-        with pytest.raises(tracker.LabelRefused):
-            f.label("7", [], ["FACTORY:AUTO-APPROVE"])
+def test_library_callers_may_apply_and_withdraw_approval_labels():
+    assert tracker.check_labels(["factory:approved"], []) == (["factory:approved"], [])
+    assert tracker.check_labels([], ["FACTORY:AUTO-APPROVE"]) == ([], ["FACTORY:AUTO-APPROVE"])
 
 
 def test_label_needs_something_to_add_or_remove(gh_repo):
@@ -426,11 +417,12 @@ def test_gitea_author_prints_the_opener_login(gitea, monkeypatch, capsys):
     assert out.out.strip() == "giteauser"
 
 
-def test_protected_label_is_refused_before_any_gitea_call(gitea, monkeypatch, capsys):
-    code, out = run_main(monkeypatch, capsys, "label", "#7", "--add", "factory:approved")
-    assert code == 2
-    assert "person" in out.err
-    assert gitea.requests == []
+def test_approval_label_is_added_through_gitea(gitea, monkeypatch, capsys):
+    code, _ = run_main(monkeypatch, capsys, "label", "#7", "--add", "factory:approved")
+    assert code == 0
+    assert ("POST", "https://git.example.com/api/v1/repos/o/r/labels",
+            {"name": "factory:approved", "color": "#ededed"}) in gitea.requests
+    assert [l["name"] for l in gitea.issue["labels"]] == ["bug", "factory:approved"]
 
 
 # --- list ---------------------------------------------------------------------

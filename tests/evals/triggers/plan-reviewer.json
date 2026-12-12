@@ -1,0 +1,18 @@
+[
+  {"query": "Review this plan before we dispatch it — I want a second model's verdict on epic.md.", "should_trigger": true},
+  {"query": "Is story-S4.md ready to dispatch? Run the plan check and get another model to review it.", "should_trigger": true},
+  {"query": "Second opinion on the epic plan: schema, ownership, and whether the stories are ready.", "should_trigger": true},
+  {"query": "Check the plan with another model. If it needs work, send the findings back to the author.", "should_trigger": true},
+  {"query": "Gate this plan: run plan.py check, then plan_review.py, and tell me whether to dispatch.", "should_trigger": true},
+  {"query": "Review the agent-plan in epic.md. I want blocking findings separated from deferred ones.", "should_trigger": true},
+  {"query": "Is this story ready for wave 1? Get a reviewer that didn't write it.", "should_trigger": true},
+  {"query": "Plan review for docs/epics/tenant-isolation.md and story-S1.md before I start agents.", "should_trigger": true},
+  {"query": "Write the epic and its story map from these notes.", "should_trigger": false},
+  {"query": "Break the epic into stories with owners and verify commands.", "should_trigger": false},
+  {"query": "Add tasks to each track in this story.", "should_trigger": false},
+  {"query": "Dispatch wave 1 and start the runnable tracks.", "should_trigger": false},
+  {"query": "Start the factory on the open Epics.", "should_trigger": false},
+  {"query": "Open a PR and fix the review comments.", "should_trigger": false},
+  {"query": "Fix the YAML indentation so plan.py check passes on this file.", "should_trigger": false},
+  {"query": "Compare these two plans and tell me which has fewer stories.", "should_trigger": false}
+]

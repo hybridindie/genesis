@@ -1,0 +1,18 @@
+[
+  {"query": "Bootstrap the AI harness in this project — detect the stacks and show me the plan.", "should_trigger": true},
+  {"query": "Install the Claude and OpenCode rules here; we're a FastAPI backend with a React frontend.", "should_trigger": true},
+  {"query": "Update the harness in this repo and add the rust stack.", "should_trigger": true},
+  {"query": "Set up the AI harness for a new Godot project.", "should_trigger": true},
+  {"query": "Add the production pack to our harness and re-render.", "should_trigger": true},
+  {"query": "Generate the project rules and commands for this Python repo.", "should_trigger": true},
+  {"query": "We just added an MCP server; extend the harness with the mcp stack.", "should_trigger": true},
+  {"query": "Scaffold the AI rules in this repository and validate the render.", "should_trigger": true},
+  {"query": "Write an epic for the onboarding flow.", "should_trigger": false},
+  {"query": "Review this plan before dispatch.", "should_trigger": false},
+  {"query": "Break the epic into stories.", "should_trigger": false},
+  {"query": "Start the factory and ship the backlog.", "should_trigger": false},
+  {"query": "Open a PR for the current branch.", "should_trigger": false},
+  {"query": "Add a new API endpoint for report exports.", "should_trigger": false},
+  {"query": "Run /harness-eval to trim rules that don't fit the code.", "should_trigger": false},
+  {"query": "Edit .claude/rules/testing.md to add a MUST about fixtures.", "should_trigger": false}
+]

@@ -40,6 +40,10 @@ REQUIRED = [
 MAX_BODY_LINES = 180
 MAX_WRAPPER_LINES = 35
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
+# What both harnesses read. Claude Code reads more; OpenCode ignores those, so a
+# shipped skill must put behaviour and triggers in these common fields.
+PORTABLE = frozenset({"name", "description", "disable-model-invocation",
+                      "license", "compatibility", "metadata"})
 SECTION = re.compile(r"^## (.+)$", re.MULTILINE)
 
 
@@ -65,6 +69,14 @@ def check_body(path: Path, rel: Path) -> list[str]:
         for key in ("name:", "description:"):
             if key not in front.group(1):
                 errors.append(f"{rel}: frontmatter missing {key}")
+        keys = set(re.findall(r"^([A-Za-z0-9_-]+):", front.group(1), re.MULTILINE))
+        extra = sorted(keys - PORTABLE)
+        if extra:
+            errors.append(f"{rel}: non-portable frontmatter {extra}; OpenCode reads "
+                          "name, description, disable-model-invocation, and the "
+                          "uninterpreted license/compatibility/metadata")
+    if re.search(r"\{\{[a-z]", text):
+        errors.append(f"{rel}: lowercase {{{{placeholder}}}}; use <argument> or an uppercase render flag")
     sections = section_map(text)
     for heading in REQUIRED:
         if heading not in sections:

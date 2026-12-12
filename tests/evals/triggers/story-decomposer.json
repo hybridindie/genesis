@@ -1,0 +1,18 @@
+[
+  {"query": "Break the epic in epic.md into story issues with disjoint file ownership and exact verify commands.", "should_trigger": true},
+  {"query": "Decompose this epic into stories I can hand to parallel agents. Keep the shared contract in one story.", "should_trigger": true},
+  {"query": "Split epic #412 into stories sized for one PR each, and show me the waves.", "should_trigger": true},
+  {"query": "Turn this epic plan into story issues: owners, depends_on, and consumes for every edge.", "should_trigger": true},
+  {"query": "We have a big epic for tenant isolation; slice it vertically into stories that can run in parallel.", "should_trigger": true},
+  {"query": "Create the story issues for the export epic. The audit and favorites work should run together, but main.py needs one owner.", "should_trigger": true},
+  {"query": "Break down the epic in docs/epics/billing.md into independent stories with a contract first.", "should_trigger": true},
+  {"query": "Decompose this epic for agents — I want each story to own its paths and verify itself.", "should_trigger": true},
+  {"query": "Write an epic from these notes with ACs and a story map.", "should_trigger": false},
+  {"query": "Lint the acceptance criteria on this epic.", "should_trigger": false},
+  {"query": "Interview me about the open questions in the epic.", "should_trigger": false},
+  {"query": "Break story-S4.md into tasks for each track.", "should_trigger": false},
+  {"query": "Review the plan before we dispatch it.", "should_trigger": false},
+  {"query": "Run the next wave of agents.", "should_trigger": false},
+  {"query": "Open the PR and merge it when CI is green.", "should_trigger": false},
+  {"query": "Refactor the reports service to use a repository pattern.", "should_trigger": false}
+]

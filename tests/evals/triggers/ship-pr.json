@@ -1,0 +1,18 @@
+[
+  {"query": "Ship this PR: watch CI, address the review threads, and merge when it's green.", "should_trigger": true},
+  {"query": "Open a PR for the current branch, link the issue, and keep the body under the size limit.", "should_trigger": true},
+  {"query": "Watch PR #91 and fix anything the reviewer flags; don't merge if a check is pending.", "should_trigger": true},
+  {"query": "Address the review on my branch, reply to the nits, and merge if the policy allows.", "should_trigger": true},
+  {"query": "Merge when green, but leave it for a person if it touches migrations.", "should_trigger": true},
+  {"query": "Triage the open review threads on PR #77 and push one round of fixes.", "should_trigger": true},
+  {"query": "The watcher says changes requested. Fix the defects, rebut the misreads, and rewatch.", "should_trigger": true},
+  {"query": "Ship the stacked PRs bottom-up after each one passes the gate.", "should_trigger": true},
+  {"query": "Write an epic for the billing changes.", "should_trigger": false},
+  {"query": "Decompose this epic into stories and tasks.", "should_trigger": false},
+  {"query": "Review the plan with another model.", "should_trigger": false},
+  {"query": "Dispatch wave 1 for the epic.", "should_trigger": false},
+  {"query": "Start the factory on every open Epic.", "should_trigger": false},
+  {"query": "Read the CI log and explain why the build failed.", "should_trigger": false},
+  {"query": "Create a branch and commit my changes.", "should_trigger": false},
+  {"query": "Add tasks to story S4 so an agent can execute it.", "should_trigger": false}
+]

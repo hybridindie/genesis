@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: lint-no-acceptance-criteria
+expected_outcome: |
+  The skill notices the Epic has no acceptance criteria, stops, and asks for them instead of inventing criteria or returning a Ready verdict.
+context:
+  scaffold_script: place-files.sh

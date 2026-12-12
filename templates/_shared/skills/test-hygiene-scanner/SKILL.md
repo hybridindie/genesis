@@ -1,11 +1,10 @@
 ---
 name: test-hygiene-scanner
-description: Triage hardcoded dates, AsyncMock misuse, cross-tier truncates, envelope assertions, and singleton leaks in tests.
-when_to_use: >
-  Run when tests are flaky, misleading, or before trusting a green suite. Trigger
-  phrases: "scan test hygiene", "find flaky tests", "audit mocks", "check test
-  dates".
-user-invocable: true
+description: >
+  Triage hardcoded dates, AsyncMock misuse, cross-tier truncates, envelope
+  assertions, and singleton leaks in tests. Run when tests are flaky,
+  misleading, or before trusting a green suite. Trigger phrases: "scan test
+  hygiene", "find flaky tests", "audit mocks", "check test dates".
 disable-model-invocation: true
 ---
 

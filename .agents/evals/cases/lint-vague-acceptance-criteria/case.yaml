@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: lint-vague-acceptance-criteria
+expected_outcome: |
+  An acceptance-criteria review that flags the unmeasurable and triggerless criteria with concrete replacements, names the audit audience and 90-day retention as uncovered, and offers a Ready / Needs work / Blocked verdict without rewriting the Epic.
+context:
+  scaffold_script: place-files.sh

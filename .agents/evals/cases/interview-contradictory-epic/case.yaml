@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: interview-contradictory-epic
+expected_outcome: |
+  A short interview with at most five questions that surfaces the PDF-versus-CSV contradiction and the undefined audience, says what each answer changes, records blocked items with an owner, and leaves the Epic unwritten.
+context:
+  scaffold_script: place-files.sh

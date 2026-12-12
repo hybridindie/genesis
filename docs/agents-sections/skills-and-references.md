@@ -13,7 +13,7 @@ On-demand section — read when invoking a skill or checking its references.
 | task-decomposer | `.agents/skills/task-decomposer/SKILL.md` | Break one story into a parallel task checklist for delegation |
 | plan-reviewer | `.agents/skills/plan-reviewer/SKILL.md` | Gate a drafted plan: `plan.py check`, then a second model's verdict via `plan_review.py`, ≤ 3 needs-work rounds |
 | wave-dispatcher | `.agents/skills/wave-dispatcher/SKILL.md` | Run planned stories with parallel subagents in worktrees, driven by `dispatch.py` |
-| factory | `.agents/skills/factory/SKILL.md` | Carry every approved open Epic to shipped PRs, then exit, with a token budget and the escalation ladder |
+| factory | `.agents/skills/factory/SKILL.md` | Carry every open Epic, reviewing drafted ones, to shipped PRs, then exit, with a token budget and the escalation ladder |
 | bootstrap-harness | `.agents/skills/bootstrap-harness/SKILL.md` | Install/tailor a project harness (also `install-harness` and `install.sh`) |
 | ship-pr | `templates/_shared/skills/ship-pr/SKILL.md` | Open a PR on GitHub or Gitea, watch CI and review, address threads, merge on green CI and addressed findings as the repo's `merge_policy` allows (also ships to every project) |
 
@@ -56,8 +56,25 @@ there once; all references inherit.
 | OpenCode | `.agents/skills/<name>/SKILL.md` (native) | `commands` entries in `.opencode/opencode.json` (OpenCode skills have no slash path of their own) | `.opencode/plugins/*.ts`, which run the `.claude/hooks/*.sh` scripts | `name`, `description`, `disable-model-invocation` |
 | Claude Code | `.claude/skills/<name>/SKILL.md` — a generated pointer to the `.agents/` skill | skills double as slash commands of the same name (accept `$ARGUMENTS`) | `.claude/hooks/*.sh` | all Claude skill fields |
 
-Put trigger phrases in `description`, not only `when_to_use`: OpenCode ignores
-`when_to_use`.
+### Frontmatter portability
+
+Claude Code reads many fields (`when_to_use`, `arguments`, `user-invocable`,
+`allowed-tools`, `model`, `context`, `hooks`, …). OpenCode reads `name`,
+`description` and `disable-model-invocation`; it accepts `license`,
+`compatibility` and `metadata` without interpreting them. A shipped skill uses
+only that common set, so put triggers in `description`, never only in
+`when_to_use`, and do not rely on named `arguments`. Write `<argument>`
+placeholders in the body instead, as `create-migration` and `gen-contract-test`
+do. When a skill sets `disable-model-invocation: true`, give it an OpenCode
+command entry so it keeps a slash path.
+
+The `.opencode/opencode.json` commands and `.opencode/commands/` mirrors are
+native command entries, not second copies of a skill. The
+`.claude/skills/<name>/SKILL.md` pointer repeats only the description (Claude's
+trigger) and adds the thin `$ARGUMENTS` body; the instructions stay in
+`.agents/skills/`. `tests/test_skill_portability.py` and
+`scripts/lint-skills.py` enforce the portable frontmatter, reject lowercase
+placeholders the renderer would leave behind, and require command coverage.
 
 Stack-only assets: `/migration-check`, `create-migration` and
 `gen-contract-test` ship with the `fastapi` stack; `e2e-assertion-audit` with

@@ -55,7 +55,7 @@ Each task uses the **same slash command in every harness** — the skill's name:
 | Story → tasks | `/task-decomposer` |
 | Review a plan with a second model | `/plan-reviewer` |
 | Run the planned work | `/wave-dispatcher` |
-| Ship approved Epics unattended | `/factory` |
+| Ship open Epics unattended | `/factory` |
 | Ship a PR | `/ship-pr` |
 
 Type the command from the `/` menu, then paste your content after it — or just
@@ -240,7 +240,7 @@ task-level ones go to task-decomposer in step 3.
 
 ### Run the factory
 
-To have approved Epics picked up and shipped without prompting each step, start
+To have open Epics picked up and shipped without prompting each step, start
 the factory in a session and leave it open:
 
 ```
@@ -251,10 +251,11 @@ the factory in a session and leave it open:
 /factory --epic #42 --limit 2000000
 ```
 
-The first form works every approved open Epic, oldest first, then exits; the
-second runs one named Epic with a 2,000,000-token budget and stops. Approve an
-agent-drafted Epic by adding `factory:approved` to it. Each round prints a
-status line such as:
+The first form works every open Epic, oldest first, then exits; the second runs
+one named Epic with a 2,000,000-token budget and stops. The factory reviews an
+agent-drafted Epic against the epic rubric and plan check, then adds
+`factory:approved` itself when it is ready. Each round prints a status line such
+as:
 
 ```
 factory #42 round 3: done 4/7 · running 2 · blocked 0 · escalated 1 · budget 1200000/2000000 (60%, ok)

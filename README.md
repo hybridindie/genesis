@@ -147,7 +147,7 @@ The Epic Scoping Skills live in `.agents/` and work in both harnesses:
 /task-decomposer   story → parallel tracks with disjoint file ownership
 /wave-dispatcher   run each runnable track in its own worktree, check, merge
 /ship-pr           open the PR, address the review, merge once green (per merge_policy)
-/factory           run all of the above for each approved Epic, unattended
+/factory           run all of the above for each open Epic, unattended
 ```
 
 Set **`PLAN_REVIEW_MODEL`** to the plan reviewer's model, a cheap one that
@@ -175,7 +175,7 @@ the usage guide is [`prompts-skills.md`](prompts-skills.md).
 
 Start it by typing `/factory` (or "start the factory") in a session. It runs in
 that session, in the foreground, so you can watch each round and step in. It
-works every approved `Epic:` issue that is open when it starts, oldest first,
+works every open `Epic:` issue, reviewing and approving drafted ones first, oldest first,
 one at a time, then exits; it never waits for new Epics: story-decomposer → plan-reviewer → task-decomposer →
 wave-dispatcher with ship-pr. The full behaviour is in
 [`.agents/skills/factory/SKILL.md`](.agents/skills/factory/SKILL.md).
@@ -184,16 +184,17 @@ Labels on the Epic (story issues get `factory:needs-input` too):
 
 | Label | Set by | Meaning |
 |---|---|---|
-| `factory:drafted` | the drafter | an agent wrote this Epic; it waits for a person's approval |
-| `factory:approved` | a person | a drafted Epic may run |
-| `factory:auto-approve` | a person | run drafted Epics without a per-Epic approval |
+| `factory:drafted` | the drafter | an agent wrote this Epic; the factory reviews it before starting |
+| `factory:approved` | the factory | the review passed and the Epic may run |
 | `factory:running` | the factory | picked up and in progress |
 | `factory:needs-input` | the factory | stopped on a question only a person can answer |
 | `factory:over-budget` | the factory | the token budget ran out; paused |
 | `factory:shipped` | the factory | every story merged |
 
-An Epic without `factory:drafted` counts as approved. The factory never sets
-the two approval labels; `tracker.py` refuses them.
+An Epic without `factory:drafted`, or with `factory:approved`, counts as
+approved. The factory reviews a drafted Epic against the epic rubric and its
+plan check, then adds `factory:approved` itself; if the review finds gaps it
+adds `factory:needs-input` instead.
 
 **Escalation ladder** ([`.agents/doctrine/escalation.md`](.agents/doctrine/escalation.md)):
 every loop gets three attempts, then a written diagnosis, then exactly one rung:

@@ -73,7 +73,7 @@
       "template": "Load the epic-interview skill and follow it.\n\n$ARGUMENTS"
     },
     "factory": {
-      "description": "Run the factory: pick up approved Epics and carry them to shipped PRs, in this session.",
+      "description": "Run the factory: pick up open Epics, reviewing drafted ones, and carry them to shipped PRs, in this session.",
       "template": "Load the factory skill and follow it.\n\n$ARGUMENTS"
     },
     "harness-eval": {

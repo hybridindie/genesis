@@ -1,0 +1,18 @@
+[
+  {"query": "Dispatch the next wave for epic #88 — run every track whose dependencies are done, each in its own worktree.", "should_trigger": true},
+  {"query": "What can run now? Show me the exact units, worktrees, branches, and briefs before you start.", "should_trigger": true},
+  {"query": "Run the runnable tracks for story S4 and check each diff against its owned paths.", "should_trigger": true},
+  {"query": "Start wave 2 for the tenant-isolation epic. Merge in order and stop if a track goes out of scope.", "should_trigger": true},
+  {"query": "Execute the plan: prepare the units, run the agents, check, and merge the contained ones.", "should_trigger": true},
+  {"query": "Kick off the parallel work for epic #412, but don't start units whose dependencies are still running.", "should_trigger": true},
+  {"query": "Dispatch the tracks in story-S1.md and report which ones are blocked or escalated.", "should_trigger": true},
+  {"query": "Ship the finished story branch after the tracks merge; use the dispatcher's gates.", "should_trigger": true},
+  {"query": "Write the epic and the parallel story map.", "should_trigger": false},
+  {"query": "Decompose this epic into stories.", "should_trigger": false},
+  {"query": "Break this story into tasks per track.", "should_trigger": false},
+  {"query": "Review the plan before any agents start.", "should_trigger": false},
+  {"query": "Start the factory and work the whole backlog.", "should_trigger": false},
+  {"query": "Open a PR for the branch and address the review.", "should_trigger": false},
+  {"query": "Fix the merge conflict in backend/app/main.py by hand.", "should_trigger": false},
+  {"query": "Explain how dependency edges map to waves.", "should_trigger": false}
+]

@@ -8,6 +8,7 @@ typo fails here instead of after a paid run.
 from __future__ import annotations
 
 import json
+import os
 import re
 
 import pytest
@@ -139,6 +140,39 @@ def test_every_fixture_case_checks_that_its_skill_fired(case):
     assert path.exists(), f"{case} has no graders/00-skill-fired.md"
     f = frontmatter(path)[0]
     assert f["type"] == "tool_used" and f.get("tool") == "Skill" and f.get("arm") == "with-only", f
+
+
+# Skills whose work needs a live tracker, forge, or rendered project, so a
+# self-contained fixture would measure the fake, not the skill.
+BEHAVIOURAL_ONLY = {"factory", "bootstrap-harness"}
+
+
+def test_every_agents_skill_has_a_fixture_case_or_a_stated_exemption():
+    """A new skill must make a deliberate choice: a scored case, or an exemption."""
+    skills = {p.parent.name for p in (ROOT / ".agents/skills").glob("*/SKILL.md")}
+    covered = {skill for owners in gate.case_skills().values() for skill in owners}
+    missing = skills - BEHAVIOURAL_ONLY - covered
+    assert not missing, f"add a fixture case or a stated exemption for: {sorted(missing)}"
+
+
+@pytest.mark.parametrize("case", sorted(gate.case_skills()))
+def test_every_fixture_case_has_the_standard_layout(case):
+    """The case folder must load in `claude plugin eval` without the CLI telling us."""
+    folder = CASES / case
+    assert (folder / "prompt.md").read_text().startswith("---\n")
+    data = yaml.safe_load((folder / "case.yaml").read_text())
+    assert isinstance(data["schema_version"], str) and data["schema_version"] == "1.1"
+    assert data["name"] == case
+    assert isinstance(data["expected_outcome"], str) and data["expected_outcome"].strip()
+    assert (folder / "graders").is_dir() and any((folder / "graders").iterdir())
+    if (folder / "files").exists():
+        script = (data.get("context") or {}).get("scaffold_script")
+        assert script, f"{case} has files/ but no context.scaffold_script"
+        path = folder / script
+        assert path.exists(), f"{case}: missing {script}"
+        assert os.access(path, os.X_OK), f"{case}: {script} is not executable"
+        assert "Input files:" in (folder / "prompt.md").read_text(), \
+            f"{case} prompt does not list its input files"
 
 
 def test_skill_fired_rate_is_unknown_without_the_indicator():

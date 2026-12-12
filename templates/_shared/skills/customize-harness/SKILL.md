@@ -1,11 +1,10 @@
 ---
 name: customize-harness
-description: Semantically tailor the installed AI harness to the project domain. Idempotent.
-when_to_use: >
+description: >
+  Semantically tailor the installed AI harness to the project domain. Idempotent.
   Run after installing the harness, or whenever the project domain or stack
   changes. Trigger phrases: "customize the harness", "tailor the rules",
   "re-tailor AGENTS.md".
-user-invocable: true
 ---
 
 # Customize Harness
