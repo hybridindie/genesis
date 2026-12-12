@@ -1,0 +1,18 @@
+[
+  {"query": "Before I write the epic for shared report links, interview me — there are too many open questions about who can share what.", "should_trigger": true},
+  {"query": "Run interview mode on epic.md. I need to know what is actually blocking it before we decompose.", "should_trigger": true},
+  {"query": "These two specs contradict each other about data retention. Ask me the smallest set of questions that unblocks the epic.", "should_trigger": true},
+  {"query": "What questions do I need to answer before this billing epic is ready? Don't draft it, just the gaps.", "should_trigger": true},
+  {"query": "Clarify the requirements for the tenant-isolation epic. Five of us disagree on the scope; ask only what changes the stories.", "should_trigger": true},
+  {"query": "Close the gaps on epic.md — the actors and success metric are fuzzy. Give me blockers first.", "should_trigger": true},
+  {"query": "I have a rough problem statement for the export epic but no decisions on format or audience. Interview me.", "should_trigger": true},
+  {"query": "Resolve these contradictions between the PRD and the support thread before we commit to the epic.", "should_trigger": true},
+  {"query": "Draft the epic from these notes and include the ACs and story map.", "should_trigger": false},
+  {"query": "Lint the acceptance criteria in epic.md and rewrite the weak ones.", "should_trigger": false},
+  {"query": "Break this epic into story issues with disjoint ownership.", "should_trigger": false},
+  {"query": "Review story-S3.md with a second model before dispatch.", "should_trigger": false},
+  {"query": "Dispatch wave 1 for epic #88.", "should_trigger": false},
+  {"query": "Open a PR for the current branch and address the review.", "should_trigger": false},
+  {"query": "Add the answers we agreed to into the epic body and re-render the plan.", "should_trigger": false},
+  {"query": "Explain the difference between a blocker and a shaper in the interview doctrine.", "should_trigger": false}
+]

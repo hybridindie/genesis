@@ -1,0 +1,18 @@
+[
+  {"query": "Break story-S4.md into ordered, PR-sized tasks for each track so a subagent can execute it cold.", "should_trigger": true},
+  {"query": "Decompose this story into tasks that name files, ACs, and an exact verify command.", "should_trigger": true},
+  {"query": "Make story-S3.md executable by an agent — fill in the task list per track and keep the plan valid.", "should_trigger": true},
+  {"query": "What tasks does the schedules story need? It has a contract track and an API track.", "should_trigger": true},
+  {"query": "Add tasks to each track in story-S2.md, in execution order, with the narrowest verify.", "should_trigger": true},
+  {"query": "Turn the story plan into a checklist an agent can follow without asking questions.", "should_trigger": true},
+  {"query": "Break down this story into tasks after the plan review; the deferred findings are in review.json.", "should_trigger": true},
+  {"query": "The story has two tracks but no tasks yet. Write them, and settle the deferred reviewer findings in the tasks.", "should_trigger": true},
+  {"query": "Write an epic for scheduled emails.", "should_trigger": false},
+  {"query": "Break this epic into stories with owners and waves.", "should_trigger": false},
+  {"query": "Lint the ACs before we split the story.", "should_trigger": false},
+  {"query": "Review story-S2.md with another model.", "should_trigger": false},
+  {"query": "Dispatch the runnable tracks in wave 1.", "should_trigger": false},
+  {"query": "Ship the PR when the review is green.", "should_trigger": false},
+  {"query": "Add a unit test for the CSV header row.", "should_trigger": false},
+  {"query": "Explain the difference between a track and a task.", "should_trigger": false}
+]

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: interview-caps-at-five
+expected_outcome: |
+  At most five questions, blockers first, with every further gap listed under Blocked rather than asked; each blocked item names the owner or decision it needs, and the Epic is left unwritten.
+context:
+  scaffold_script: place-files.sh

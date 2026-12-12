@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: tasks-for-a-single-track
+expected_outcome: |
+  story-S5.md keeps its single track and gains one or two PR-sized tasks that cover both ACs, name files inside the track's owns and an exact verify command, and pass plan.py check without inventing extra scope or tracks.
+context:
+  scaffold_script: place-files.sh

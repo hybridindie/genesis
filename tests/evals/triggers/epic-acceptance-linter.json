@@ -1,0 +1,18 @@
+[
+  {"query": "Lint these acceptance criteria — I wrote them quickly and I'm not sure they're testable.", "should_trigger": true},
+  {"query": "Review the ACs on epic.md for observability and coverage before we decompose.", "should_trigger": true},
+  {"query": "Check if my criteria for the billing epic are measurable; give me concrete replacements for the bad ones.", "should_trigger": true},
+  {"query": "Validate the acceptance criteria in story-S2.md. Flag anything a tester couldn't verify.", "should_trigger": true},
+  {"query": "Strengthen the criteria on this epic — fast and reliable are doing too much work.", "should_trigger": true},
+  {"query": "Run the acceptance-criteria pass on docs/epics/tenant-isolation.md.", "should_trigger": true},
+  {"query": "Do these ACs cover the outcome? Name anything the epic promises that no criterion checks.", "should_trigger": true},
+  {"query": "Lint the Given/When/Then criteria in epic.md and give me a Ready or Needs work verdict.", "should_trigger": true},
+  {"query": "Write an epic from these notes with acceptance criteria.", "should_trigger": false},
+  {"query": "Interview me about the gaps in this epic.", "should_trigger": false},
+  {"query": "Break this epic into stories and give each one an owner.", "should_trigger": false},
+  {"query": "Review the plan in epic.md with a second model.", "should_trigger": false},
+  {"query": "Start the factory on the open Epics.", "should_trigger": false},
+  {"query": "Add a new acceptance criterion for the empty-report case to epic.md.", "should_trigger": false},
+  {"query": "Fix the TypeScript error in ReportView.tsx.", "should_trigger": false},
+  {"query": "Summarize the acceptance criteria from the PRD in three bullets.", "should_trigger": false}
+]

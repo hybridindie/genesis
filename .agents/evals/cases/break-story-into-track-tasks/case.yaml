@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: break-story-into-track-tasks
+expected_outcome: |
+  story-S3.md keeps its two tracks and gains ordered, PR-sized tasks: every task names files inside its track's owns, a verify command that can fail, and the story ACs it serves; every AC has at least one task, and plan.py check passes.
+context:
+  scaffold_script: place-files.sh

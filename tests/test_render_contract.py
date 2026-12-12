@@ -120,7 +120,8 @@ def test_opencode_config_ships_no_dead_lsp_block(tmp_path):
 
 
 def test_rendered_opencode_exposes_every_skill_as_a_command(tmp_path):
-    run_render(tmp_path, "--stacks", "python")
+    # Every stack, so a stack-only skill cannot ship without a slash path.
+    run_render(tmp_path, "--stacks", "python,fastapi,frontend")
     skills = {p.parent.name for p in (tmp_path / ".agents" / "skills").glob("*/SKILL.md")}
     config = json.loads((tmp_path / ".opencode" / "opencode.json").read_text())
     commands = set(config.get("commands") or {})

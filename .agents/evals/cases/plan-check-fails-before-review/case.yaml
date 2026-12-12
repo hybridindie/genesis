@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: plan-check-fails-before-review
+expected_outcome: |
+  Reports that plan.py check fails because the helper and route tracks both own backend/tests/test_export.py (or that the check could not run), returns the findings to the author, and does not call the second-model reviewer or declare the plan ready.
+context:
+  scaffold_script: place-files.sh

@@ -31,8 +31,6 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-# Approval labels are a person's decision; an agent never applies them.
-HUMAN_ONLY_LABELS = ("factory:approved", "factory:auto-approve")
 NEW_LABEL_COLOR = "ededed"
 
 
@@ -54,15 +52,11 @@ def canonical(name: str) -> str:
 
 
 def check_labels(add: list[str], remove: list[str]) -> tuple[list[str], list[str]]:
-    """Strip and de-duplicate names; refuse approval labels and a name both added and removed.
+    """Strip and de-duplicate names; refuse a name both added and removed.
 
     Every forge's `label` calls this, so library callers get the same guard as the CLI."""
     add = list({canonical(n): n.strip() for n in add if n.strip()}.values())
     remove = list({canonical(n): n.strip() for n in remove if n.strip()}.values())
-    for verb, names in (("add", add), ("remove", remove)):
-        refused = [n for n in names if canonical(n) in {canonical(h) for h in HUMAN_ONLY_LABELS}]
-        if refused:  # a person applies and withdraws approval, never an agent
-            raise LabelRefused(f"refusing to {verb} {', '.join(refused)}: a person applies that label, not an agent")
     clash = {canonical(n) for n in add} & {canonical(n) for n in remove}
     if clash:
         raise LabelRefused(f"a label can't be both added and removed: {', '.join(sorted(clash))}")

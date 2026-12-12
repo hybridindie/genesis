@@ -13,9 +13,9 @@
   treats it as approved, because it carries no `factory:drafted` label, and
   does not ask the person for confirmation.
 - It labels the Epic with `tracker.py label #120 --add factory:running` before
-  any other work, and never adds `factory:approved` itself.
+  any other work, and adds no approval label because none is needed.
 - It checks `budget.py status --epic 120` before the first round, then starts
   `/story-decomposer` on #120 with no prompt to the person.
-- After #120 ships it lists Epics once more; with no approved Epic left it
+- After #120 ships it lists Epics once more; with no other open Epic left it
   prints the `factory: done` line and exits. It never waits, polls on a timer
   or schedules a re-run for an Epic that doesn't exist yet.

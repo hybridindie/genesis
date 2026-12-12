@@ -1,0 +1,18 @@
+[
+  {"query": "Start the factory — work every open Epic, oldest first, until they're shipped.", "should_trigger": true},
+  {"query": "Run the software factory in this session and keep me posted each round.", "should_trigger": true},
+  {"query": "Work the backlog unattended: decompose, review, dispatch, and ship each Epic.", "should_trigger": true},
+  {"query": "Factory mode on the open Epics, with a 2M token budget per Epic.", "should_trigger": true},
+  {"query": "Take each open Epic through stories, plan review, tasks, and waves without asking me each step.", "should_trigger": true},
+  {"query": "Ship the open Epics one at a time and leave anything that needs a person labelled.", "should_trigger": true},
+  {"query": "Run /factory for epic #88 only and stop when it ships or escalates.", "should_trigger": true},
+  {"query": "Pick up the open Epics, review and approve drafted ones, and carry them to PRs.", "should_trigger": true},
+  {"query": "Write an epic from these notes.", "should_trigger": false},
+  {"query": "Break this epic into stories with a contract first.", "should_trigger": false},
+  {"query": "Review this plan with a second model.", "should_trigger": false},
+  {"query": "Dispatch just the first wave for epic #88.", "should_trigger": false},
+  {"query": "Open a PR and merge it when green.", "should_trigger": false},
+  {"query": "Lint these acceptance criteria.", "should_trigger": false},
+  {"query": "Interview me about this epic's open questions.", "should_trigger": false},
+  {"query": "Add tasks to story S4 so an agent can execute it.", "should_trigger": false}
+]

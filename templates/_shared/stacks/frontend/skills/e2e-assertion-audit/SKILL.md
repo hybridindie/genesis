@@ -1,11 +1,10 @@
 ---
 name: e2e-assertion-audit
-description: Scan E2E tests for no-op assertions, overly permissive checks, missing negative cases, and fragile selectors.
-when_to_use: >
-  Run before trusting an E2E suite or after adding a journey. Trigger phrases:
-  "audit e2e assertions", "find no-op tests", "check test confidence", "review
-  Playwright tests".
-user-invocable: true
+description: >
+  Scan E2E tests for no-op assertions, overly permissive checks, missing negative
+  cases, and fragile selectors. Run before trusting an E2E suite or after adding
+  a journey. Trigger phrases: "audit e2e assertions", "find no-op tests", "check
+  test confidence", "review Playwright tests".
 disable-model-invocation: true
 ---
 

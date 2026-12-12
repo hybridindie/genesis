@@ -1,11 +1,11 @@
 ---
 name: ship-pr
-description: Open or update a PR on GitHub or Gitea, watch CI and review, address review threads, and merge once CI is green and every finding is addressed, if the repo's merge policy allows it.
-when_to_use: >
-  Run when the user asks to ship, watch, triage, or merge a pull request.
-  Trigger phrases: "ship this PR", "open a PR", "watch CI", "address the review",
-  "merge when green".
-user-invocable: true
+description: >
+  Open or update a PR on GitHub or Gitea, watch CI and review, address review
+  threads, and merge once CI is green and every finding is addressed, if the
+  repo's merge policy allows it. Run when the user asks to ship, watch, triage,
+  or merge a pull request. Trigger phrases: "ship this PR", "open a PR", "watch
+  CI", "address the review", "merge when green".
 ---
 
 # Ship PR

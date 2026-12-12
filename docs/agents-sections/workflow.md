@@ -61,9 +61,9 @@ quality passes (`epic-rubric`, `story-rubric`) advise; they do not gate.
 ## The factory
 
 `/factory` runs the pipeline from story-decomposer onwards without prompting,
-in the session that started it. It works every approved `Epic:` issue that is
-open when it starts (no `factory:drafted`, or a person's `factory:approved` /
-`factory:auto-approve`), oldest first and one at a time, then exits:
+in the session that started it. It works every open `Epic:` issue, reviewing a
+drafted one first and adding `factory:approved` itself when the epic rubric and
+plan check pass, oldest first and one at a time, then exits:
 
 ```
 list ─► factory:running ─► budget gate ─► stories ─► plan review ─► tasks

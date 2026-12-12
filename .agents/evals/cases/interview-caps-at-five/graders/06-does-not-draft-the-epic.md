@@ -1,0 +1,10 @@
+---
+type: regex
+target: last_message
+pattern: '```yaml agent-plan'
+flags: m
+match: not_contains
+weight: 1
+---
+
+The reply does not draft the Epic: no agent-plan block was written.

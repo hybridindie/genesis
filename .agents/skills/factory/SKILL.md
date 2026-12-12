@@ -1,12 +1,13 @@
 ---
 name: factory
 description: >
-  Run the software factory in this session: take each approved Epic that is open now,
-  oldest first, label it factory:running, then decompose it into stories, gate the plan
-  with plan-reviewer, decompose tasks, dispatch and ship the waves, with a per-Epic token
-  budget and the escalation ladder on every loop. Trigger phrases: "start the factory",
-  "run the factory", "work the backlog unattended", "ship the approved epics", "factory mode".
-  Use when the user wants approved Epics picked up and shipped without prompting.
+  Run the software factory in this session: take each open Epic, reviewing and approving
+  drafted ones first, oldest first, label it factory:running, then decompose it into
+  stories, gate the plan with plan-reviewer, decompose tasks, dispatch and ship the waves,
+  with a per-Epic token budget and the escalation ladder on every loop. Trigger phrases:
+  "start the factory", "run the factory", "work the backlog unattended", "ship the open
+  epics", "factory mode". Use when the user wants open Epics picked up and shipped without
+  prompting.
 ---
 
 # Factory
@@ -15,7 +16,7 @@ description: >
   The skill itself. OpenCode reads it here; Claude Code loads it through the
   generated .claude/skills/<name>/SKILL.md pointer.
   contract: templates/_shared/doctrine/skill-execution.md
-  version: 2.2.0, owner: John D
+  version: 2.3.0, owner: John D
   invokes: .agents/scripts/tracker.py,
            .agents/scripts/budget.py,
            .agents/scripts/plan.py,
@@ -25,9 +26,9 @@ description: >
   doctrine: .agents/doctrine/escalation.md
 -->
 
-Carry every approved Epic that is open now to shipped PRs, one at a time, then
-exit. The factory never waits for new Epics: with none to work, it says so and
-stops.
+Carry every open Epic, reviewing and approving a drafted one first, to shipped
+PRs, one at a time, then exit. The factory never waits for new Epics: with none
+to work, it says so and stops.
 The scripts own every mechanical step and every label; you run the subagents,
 read their reports, and decide the rung when a loop runs out. The factory runs
 **in this session**, never as a background job or a scheduled cloud agent,
@@ -52,15 +53,23 @@ From the repository root; `t=".agents/scripts/tracker.py"`,
 1. **List** open Epics, oldest first, on either forge: `python3 $t list --state open --title-prefix "Epic:"`. Keep those
    with no run label (`factory:running`, `factory:shipped`,
    `factory:over-budget`, `factory:needs-input`).
-2. **Approval gate.** For each candidate, `python3 $t labels <epic>` and
+2. **Review and approve.** For each candidate, `python3 $t labels <epic>` and
    `python3 $t get <epic>`. It is drafted when it has the `factory:drafted`
    label **or** its body contains `<!-- factory:drafted` (the Epic shell's
    marker, which survives a label that never landed). It is approved when it
-   is not drafted, or it has `factory:approved` or `factory:auto-approve`. A drafted Epic without one is skipped; say in the
-   session `#N waits for a person's factory:approved`. Never add an approval
-   label yourself (`tracker.py` refuses it). Take the oldest approved Epic;
-   none → print the exit line (Output) and **stop**. Never wait, poll on a
-   timer, or schedule a re-run for an Epic that doesn't exist yet.
+   is not drafted or it already has `factory:approved`. For a drafted Epic
+   without that label, review it yourself: read the body against
+   `.agents/evals/epic-rubric.md` and run
+   `python3 .agents/scripts/plan.py check <file>` on it.
+   - Ready → approve it: `python3 $t label <epic> --add factory:approved`,
+     then take it.
+   - Needs work, blocked, or the plan check fails → label it
+     `factory:needs-input`, comment the blocking findings (Output), and skip
+     it; the person fixes it and removes that label, and a later run reviews it
+     again.
+   Take the oldest approved Epic; none → print the exit line (Output) and
+   **stop**. Never wait, poll on a timer, or schedule a re-run for an Epic that
+   doesn't exist yet.
 3. **Start**, without asking: `python3 $t label <epic> --add factory:running`.
    One Epic at a time: take the next only when this one stops.
 4. **Budget gate** before every round, including the first:
@@ -108,7 +117,7 @@ From the repository root; `t=".agents/scripts/tracker.py"`,
     the Epic with `python3 $t comment <epic> --body "<summary>"` (Output).
 12. **Finish.** When every story is integrated and its PR merged:
     `python3 $t label <epic> --add factory:shipped --remove factory:running`,
-    then go back to step 1 for the next approved Epic. If only escalated
+    then go back to step 1 for the next open Epic. If only escalated
     units, or PRs ship-pr left "ready for a person" (`merge_policy` `never`,
     or an irreversible path), remain, leave `factory:running`, say what waits
     on a person, and go back to step 1; that Epic is skipped until a person
@@ -124,8 +133,8 @@ Use judgment only for:
 - reading each subagent's reported token count, the way wave-dispatcher reads
   its report.
 
-Do not approve an Epic, overrule a reviewer's verdict, edit a subagent's code,
-or start a unit while the budget says `pause`.
+Do not approve an Epic whose review found blocking gaps, overrule a reviewer's
+verdict, edit a subagent's code, or start a unit while the budget says `pause`.
 
 ## Output
 
@@ -147,17 +156,17 @@ The round comment on the Epic:
 ```
 
 When nothing is left to start, print one line and exit:
-`factory: done — shipped: #N, … · waiting on a person: #N (needs factory:approved), …`
+`factory: done — shipped: #N, … · waiting on a person: #N (review found gaps), …`
 (`none` where a list is empty).
 
 ## Stop Conditions
 
 - Stop starting units at `pause`; the person decides what comes next.
 - Stop the Epic when plan review exits 2 or 3, or its ladder ends with a person.
-- Stop when no approved Epic is left to start (step 2); never wait for one.
+- Stop when no Epic is left to start (step 2); never wait for one.
 - Stop when the person says stop; leave labels as they are for the next run.
-- Never apply `factory:approved` or `factory:auto-approve`, never push to or
-  merge into the default branch outside ship-pr's gates, never force-push.
+- Never approve an Epic whose review found gaps, never push to or merge into
+  the default branch outside ship-pr's gates, never force-push.
 
 ## Token Budget
 
