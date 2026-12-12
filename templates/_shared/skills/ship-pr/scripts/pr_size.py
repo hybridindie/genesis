@@ -12,8 +12,8 @@ whitespace aside, matches a deleted line anywhere in the counted files pairs
 with it, and both are reported as `moved_lines` instead (the signal of
 `git diff --color-moved`). Splitting a large file then costs only its glue:
 the new headers, imports and delegating lines. Moves are read from
-`git diff -U0`, whose sections must line up with the numstat, file for file
-and line for line; if they don't, nothing counts as moved.
+`git diff -U0`, whose sections must line up with the numstat (both at zero context),
+file for file and line for line; if they don't, nothing counts as moved.
 
 Usage:
   python3 pr_size.py [--base origin/main] [--max-lines 400] [--max-files 25]
@@ -157,13 +157,17 @@ def main() -> int:
     args = ap.parse_args()
     def git_diff(*flags: str) -> str:
         run = subprocess.run(
-            ["git", "-c", "core.quotePath=false", "diff", *flags, "-M", f"{args.base}...HEAD"],
+            ["git", "-c", "core.quotePath=false", "-c", "diff.context=0", "diff", *flags, "-M",
+             f"{args.base}...HEAD"],
             capture_output=True, text=True, encoding="utf-8", errors="replace")
         if run.returncode != 0:
             raise RuntimeError(run.stderr.strip() or f"git exited {run.returncode}")
         return run.stdout
 
     try:  # every failure is exit 2: exit 1 means "over budget" to ship-pr
+        # Both at zero context (diff.context=0; `-U0` would add a patch to the
+        # numstat): the context width can shift which lines git pairs, and
+        # the move check needs the counts and the lines to agree.
         result = measure(git_diff("--numstat", "-z"), args.max_lines, args.max_files, args.exclude,
                          patch=git_diff("-U0", "--no-color", "--no-ext-diff", "--no-textconv"))
     except Exception as exc:  # noqa: BLE001 - reported as data, not a traceback

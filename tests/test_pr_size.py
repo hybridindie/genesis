@@ -176,3 +176,24 @@ def test_main_reads_the_patch_and_reports_moves(monkeypatch, capsys):
     monkeypatch.setattr(size.sys, "argv", ["pr_size.py"])
     assert size.main() == 0
     assert '"moved_lines": 600' in capsys.readouterr().out
+
+
+def test_numstat_and_patch_use_the_same_context(monkeypatch, capsys):
+    # A different -U can pair different lines (seen splitting a 1,700-line
+    # file: 16/178 with the default context, 17/179 at -U0), and a count
+    # mismatch voids every move.
+    seen = []
+
+    class Run:
+        returncode, stdout, stderr = 0, "", ""
+
+    def run(cmd, **_k):
+        seen.append(cmd)
+        return Run()
+
+    monkeypatch.setattr(size.subprocess, "run", run)
+    monkeypatch.setattr(size.sys, "argv", ["pr_size.py"])
+    size.main()
+    assert len(seen) == 2 and all("diff.context=0" in cmd for cmd in seen)
+    numstat = next(cmd for cmd in seen if "--numstat" in cmd)
+    assert not any(f.startswith("-U") for f in numstat)  # -U implies a patch
