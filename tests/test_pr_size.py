@@ -160,7 +160,30 @@ def test_a_patch_that_does_not_line_up_with_numstat_finds_no_moves():
     numstat = z(("0", "300", "src/big.py"), ("300", "0", "src/part.py"))
     m = size.measure(numstat, max_lines=400, max_files=25,
                      patch=patch(("src/big.py", [], BODY)))
-    assert (m["lines"], m["moved_lines"]) == (600, 0)
+    assert (m["lines"], m["moved_lines"], m["move_check"]) == (600, 0, "disagree")
+
+
+def test_blank_lines_and_stray_boilerplate_never_pair():
+    # Review of #195: blanks and a lone `}` used to pair across files.
+    added = ["", "", "}", "new_a()", "", "}", "new_b()"]
+    deleted = ["", "", "", "}", "old()"]
+    numstat = z(("7", "0", "src/a.py"), ("0", "5", "src/b.py"))
+    m = size.measure(numstat, max_lines=400, max_files=25,
+                     patch=patch(("src/a.py", added, []), ("src/b.py", [], deleted)))
+    assert (m["lines"], m["moved_lines"], m["move_check"]) == (12, 0, "ok")
+
+
+def test_a_run_shorter_than_min_run_does_not_pair():
+    short = BODY[:size.MIN_RUN - 1]
+    numstat = z(("0", str(len(short)), "src/big.py"), (str(len(short)), "0", "src/part.py"))
+    m = size.measure(numstat, max_lines=400, max_files=25,
+                     patch=patch(("src/big.py", [], short), ("src/part.py", short, [])))
+    assert m["moved_lines"] == 0
+
+
+def test_without_a_patch_the_move_check_is_off():
+    m = size.measure(z(("3", "2", "src/a.py")), max_lines=400, max_files=25)
+    assert m["move_check"] == "off"
 
 
 def test_main_reads_the_patch_and_reports_moves(monkeypatch, capsys):
@@ -197,3 +220,5 @@ def test_numstat_and_patch_use_the_same_context(monkeypatch, capsys):
     assert len(seen) == 2 and all("diff.context=0" in cmd for cmd in seen)
     numstat = next(cmd for cmd in seen if "--numstat" in cmd)
     assert not any(f.startswith("-U") for f in numstat)  # -U implies a patch
+    # Same textconv on both, or a converted file voids every move (#195).
+    assert not any("--no-textconv" in cmd for cmd in seen)

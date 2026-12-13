@@ -52,9 +52,10 @@ Set once: `s=.agents/skills/ship-pr/scripts; [[ -d $s ]] || s=templates/_shared/
    concern from its `largest` list. Open as one PR only if the caller accepts,
    and then say in the body why it can't be split. Generated files a repo
    commits can be excluded with `--exclude '<glob>'`. Code moved verbatim
-   between files is verified and not counted (`moved_lines`): when it is
-   non-zero, say in the body "N lines moved verbatim (verified), M lines to
-   review" so the reviewer can skim the moves.
+   between files is verified and not counted (`moved_lines`, both diff
+   sides, so N lines moved is 2N): when it is non-zero, say in the body
+   "N lines moved verbatim (verified), M lines to review" with N half of
+   `moved_lines`, so the reviewer can skim the moves.
 3. **Find the PR.** `python3 "$s/forge.py" find` (exit 1: none for this branch).
 4. **Open if missing.** Compose the body from the real change: what/why, verified
    commands, risks/rollback, issue link. Title + body must fit in 2000

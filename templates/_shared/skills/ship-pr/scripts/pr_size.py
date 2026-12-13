@@ -7,13 +7,17 @@ files. Lockfiles, fixtures, snapshots, golden files, vendored and built output
 are listed but not counted. An automated reviewer stops at a token budget, so
 a PR past this size gets a partial review.
 
-A verified move is not counted (#193): an added line whose content, leading
-whitespace aside, matches a deleted line anywhere in the counted files pairs
-with it, and both are reported as `moved_lines` instead (the signal of
-`git diff --color-moved`). Splitting a large file then costs only its glue:
-the new headers, imports and delegating lines. Moves are read from
-`git diff -U0`, whose sections must line up with the numstat (both at zero context),
-file for file and line for line; if they don't, nothing counts as moved.
+A verified move is not counted (#193): a run of at least MIN_RUN added
+lines whose contents, leading whitespace aside, all match deleted lines
+elsewhere in the readable files pairs with those deletions, as git's
+`--color-moved` pairs blocks rather than single lines. Blank lines never
+pair. Both sides of each pair are exempt and reported as `moved_lines` (a
+diff-line count: N lines moved is 2N); `move_check` says whether the check
+ran. Splitting a large file then costs only its glue: the new headers,
+imports and delegating lines. Moves are read from `git diff -U0`, whose
+sections must line up with the numstat (both at zero context, the same
+textconv), file for file and line for line; if they don't, nothing counts as
+moved and `move_check` is "disagree".
 
 Usage:
   python3 pr_size.py [--base origin/main] [--max-lines 400] [--max-files 25]
@@ -89,26 +93,49 @@ def sections(patch: str) -> list[tuple[list[str], list[str]]]:
     return out
 
 
-def moves(records: list[tuple[str, str, str]], counted: list[int], patch: str) -> dict[int, int]:
-    """Moved lines per record index: added and deleted lines that pair by
-    content (leading whitespace ignored) across the counted files."""
+MIN_RUN = 3  # consecutive matching lines before any of them pair
+
+
+def _eligible(lines: list[str], other: set[str]) -> list[str]:
+    """Keys of the lines that sit in a run of MIN_RUN or more non-blank lines
+    whose contents all appear on the other side of the diff."""
+    out: list[str] = []
+    run: list[str] = []
+    for line in lines + [""]:  # the blank sentinel closes the last run
+        key = line.lstrip()
+        if key.strip() and key in other:
+            run.append(key)
+            continue
+        if len(run) >= MIN_RUN:
+            out.extend(run)
+        run = []
+    return out
+
+
+def moves(records: list[tuple[str, str, str]], readable: list[int], patch: str) -> dict[int, int] | None:
+    """Moved diff lines per record index, or None when the patch and the
+    numstat disagree. Added and deleted lines pair by content (leading
+    whitespace ignored) across the readable files, in runs (_eligible)."""
     secs = sections(patch)
     if len(secs) != len(records) or any(
             (len(secs[i][0]), len(secs[i][1])) != (int(records[i][0]), int(records[i][1]))
-            for i in counted):
-        return {}  # the two diffs disagree: claim no moves rather than guess
-    adds = Counter(line.lstrip() for i in counted for line in secs[i][0])
-    dels = Counter(line.lstrip() for i in counted for line in secs[i][1])
+            for i in readable):
+        return None  # the two diffs disagree: claim no moves rather than guess
+    keys = [{line.lstrip() for i in readable for line in secs[i][side]} for side in (0, 1)]
+    elig = {(i, side): Counter(_eligible(secs[i][side], keys[1 - side]))
+            for i in readable for side in (0, 1)}
+    adds = sum((elig[(i, 0)] for i in readable), Counter())
+    dels = sum((elig[(i, 1)] for i in readable), Counter())
     pairs = adds & dels
     moved: dict[int, int] = {}
     for side in (0, 1):
         left = Counter(pairs)
-        for i in counted:
-            for line in secs[i][side]:
-                key = line.lstrip()
-                if left[key]:
-                    left[key] -= 1
-                    moved[i] = moved.get(i, 0) + 1
+        for i in readable:
+            for key, n in elig[(i, side)].items():
+                take = min(n, left[key])
+                if take:
+                    left[key] -= take
+                    moved[i] = moved.get(i, 0) + take
     return moved
 
 
@@ -126,7 +153,9 @@ def measure(numstat: str, max_lines: int = MAX_LINES, max_files: int = MAX_FILES
             skipped.append(path)
         else:
             readable.append(i)
-    moved = moves(records, readable, patch) if patch is not None else {}
+    found = moves(records, readable, patch) if patch is not None else None
+    moved = found or {}
+    check = "off" if patch is None else ("disagree" if found is None else "ok")
     for i in readable:
         added, deleted, path = records[i]
         if moved.get(i):
@@ -145,6 +174,7 @@ def measure(numstat: str, max_lines: int = MAX_LINES, max_files: int = MAX_FILES
         "excluded_files": len(skipped),
         "moved_lines": sum(moved.values()),
         "moved": moved_files,
+        "move_check": check,
     }
 
 
@@ -167,9 +197,10 @@ def main() -> int:
     try:  # every failure is exit 2: exit 1 means "over budget" to ship-pr
         # Both at zero context (diff.context=0; `-U0` would add a patch to the
         # numstat): the context width can shift which lines git pairs, and
-        # the move check needs the counts and the lines to agree.
+        # the move check needs the counts and the lines to agree, so both
+        # read files through the same textconv (the numstat always does).
         result = measure(git_diff("--numstat", "-z"), args.max_lines, args.max_files, args.exclude,
-                         patch=git_diff("-U0", "--no-color", "--no-ext-diff", "--no-textconv"))
+                         patch=git_diff("-U0", "--no-color", "--no-ext-diff"))
     except Exception as exc:  # noqa: BLE001 - reported as data, not a traceback
         print(json.dumps({"error": f"{type(exc).__name__}: {exc}"}))
         return 2
