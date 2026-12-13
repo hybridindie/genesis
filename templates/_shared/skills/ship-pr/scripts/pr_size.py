@@ -7,10 +7,11 @@ files. Lockfiles, fixtures, snapshots, golden files, vendored and built output
 are listed but not counted. An automated reviewer stops at a token budget, so
 a PR past this size gets a partial review.
 
-A verified move is not counted (#193): a run of at least MIN_RUN added
-lines whose contents, leading whitespace aside, all match deleted lines
-elsewhere in the readable files pairs with those deletions, as git's
-`--color-moved` pairs blocks rather than single lines. Blank lines never
+A verified move is not counted (#193): added and deleted lines pair by
+content, leading whitespace aside, across the readable files, but only
+lines that sit in a run of at least MIN_RUN matching lines on their own
+side (both sides form runs), as git's `--color-moved` pairs blocks rather
+than single lines. Blank lines never
 pair. Both sides of each pair are exempt and reported as `moved_lines` (a
 diff-line count: N lines moved is 2N); `move_check` says whether the check
 ran. Splitting a large file then costs only its glue: the new headers,
@@ -153,9 +154,14 @@ def measure(numstat: str, max_lines: int = MAX_LINES, max_files: int = MAX_FILES
             skipped.append(path)
         else:
             readable.append(i)
-    found = moves(records, readable, patch) if patch is not None else None
-    moved = found or {}
-    check = "off" if patch is None else ("disagree" if found is None else "ok")
+    moved: dict[int, int] = {}
+    if patch is None:
+        check = "off"
+    else:
+        found = moves(records, readable, patch)
+        check = "disagree" if found is None else "ok"
+        if found is not None:
+            moved = found
     for i in readable:
         added, deleted, path = records[i]
         if moved.get(i):
