@@ -47,15 +47,11 @@ Set once: `s=.agents/skills/ship-pr/scripts; [[ -d $s ]] || s=templates/_shared/
    (`.claude/rules/doctrine/pre-review-checklist.md`), self-review the diff
    against it before the first push: each push re-runs the review.
 2. **Size budget.** Before opening a PR: `python3 "$s/pr_size.py" --base origin/main`
-   (git only, so the same on both forges). Exit 1 means over budget
-   (`.claude/rules/workflow.md`, step 5): stop and propose a split by layer or
-   concern from its `largest` list. Open as one PR only if the caller accepts,
-   and then say in the body why it can't be split. Generated files a repo
-   commits can be excluded with `--exclude '<glob>'`. Code moved verbatim
-   between files is verified and not counted (`moved_lines`, both diff
-   sides, so N lines moved is 2N): when it is non-zero, say in the body
-   "N lines moved verbatim (verified), M lines to review" with N half of
-   `moved_lines`, so the reviewer can skim the moves.
+   (git only). Exit 1 means over budget (`.claude/rules/workflow.md`, step 5):
+   propose a split from its `largest` list; one PR only if the caller accepts,
+   with the reason in the body. `--exclude '<glob>'` drops generated files. A
+   verified move is not counted (`moved_lines` counts both sides): then say in the
+   body "N lines moved verbatim (verified), M lines to review", N = moved_lines/2.
 3. **Find the PR.** `python3 "$s/forge.py" find` (exit 1: none for this branch).
 4. **Open if missing.** Compose the body from the real change: what/why, verified
    commands, risks/rollback, issue link. Title + body must fit in 2000
